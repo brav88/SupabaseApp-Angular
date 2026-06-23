@@ -1,0 +1,142 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  h1 { margin: 0 0 0.25rem; font-size: 1.75rem; font-weight: 700; }
+
+  .subtitle { margin: 0; color: var(--mat-sys-on-surface-variant); }
+}
+
+// ─── Stat cards ─────────────────────────────────────────────────────────────
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  mat-card-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem !important;
+  }
+
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon { font-size: 1.5rem; }
+  }
+
+  .stat-body {
+    display: flex;
+    flex-direction: column;
+
+    .stat-value { font-size: 2rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: 0.8rem; color: var(--mat-sys-on-surface-variant); margin-top: 0.2rem; }
+  }
+
+  &.stat-total  .stat-icon { background: #e3f2fd; mat-icon { color: #1565c0; } }
+  &.stat-todo   .stat-icon { background: #fce4ec; mat-icon { color: #c62828; } }
+  &.stat-progress .stat-icon { background: #fff8e1; mat-icon { color: #f57f17; } }
+  &.stat-done   .stat-icon { background: #e8f5e9; mat-icon { color: #2e7d32; } }
+}
+
+// ─── Completion ─────────────────────────────────────────────────────────────
+.completion-card mat-card-content {
+  padding: 1.25rem !important;
+
+  .completion-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+  }
+}
+
+// ─── Recent tasks ────────────────────────────────────────────────────────────
+.recent-card {
+  mat-card-header {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1rem 0;
+
+    .header-spacer { flex: 1; }
+  }
+
+  .recent-list { padding: 0 !important; }
+
+  .task-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+    transition: background 0.15s;
+
+    &:hover { background: var(--mat-sys-surface-variant); }
+
+    .task-info {
+      display: flex;
+      flex-direction: column;
+      .task-title { font-weight: 500; }
+      .task-meta  { font-size: 0.75rem; color: var(--mat-sys-on-surface-variant); }
+    }
+
+    .task-badges {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+  }
+}
+
+// ─── Status / priority chips ─────────────────────────────────────────────────
+mat-chip {
+  --mat-chip-container-shape: 6px;
+  font-size: 0.72rem !important;
+  height: 22px !important;
+
+  &.priority-high   { background: #fce4ec !important; color: #c62828 !important; }
+  &.priority-medium { background: #fff8e1 !important; color: #f57f17 !important; }
+  &.priority-low    { background: #e8f5e9 !important; color: #2e7d32 !important; }
+
+  &.status-todo        { background: #e3f2fd !important; color: #1565c0 !important; }
+  &.status-in_progress { background: #fff3e0 !important; color: #e65100 !important; }
+  &.status-done        { background: #e8f5e9 !important; color: #2e7d32 !important; }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon { font-size: 2.5rem; width: 2.5rem; height: 2.5rem; }
+  p { margin: 0; }
+}
+
+.stats-placeholder {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mat-sys-on-surface-variant);
+}

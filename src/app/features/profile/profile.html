@@ -1,0 +1,126 @@
+<div class="profile-page">
+  <div class="page-header">
+    <h1>Profile</h1>
+    <p class="subtitle">Manage your account information</p>
+  </div>
+
+  <!-- Avatar / info card -->
+  <mat-card class="identity-card">
+    <mat-card-content class="identity-content">
+      <div class="avatar-large">{{ userInitials }}</div>
+      <div class="identity-info">
+        <h2>{{ auth.profile()?.full_name ?? 'User' }}</h2>
+        <p>{{ auth.user()?.email }}</p>
+        <p class="joined">Member since {{ auth.profile()?.created_at | slice:0:10 }}</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Tabs for profile vs password -->
+  <mat-tab-group animationDuration="200ms">
+
+    <!-- Personal Info tab -->
+    <mat-tab label="Personal Info">
+      <mat-card class="form-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>person</mat-icon>
+            Personal Information
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="profile-form">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Full Name</mat-label>
+              <input matInput formControlName="full_name" />
+              <mat-icon matPrefix>person</mat-icon>
+              @if (profileForm.controls.full_name.hasError('required')) {
+                <mat-error>Name is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email</mat-label>
+              <input matInput [value]="auth.user()?.email" readonly />
+              <mat-icon matPrefix>email</mat-icon>
+              <mat-hint>Email cannot be changed here</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Avatar URL (optional)</mat-label>
+              <input matInput formControlName="avatar_url" placeholder="https://…" />
+              <mat-icon matPrefix>image</mat-icon>
+            </mat-form-field>
+
+            <div class="form-actions">
+              <button mat-flat-button type="submit" [disabled]="savingProfile() || profileForm.invalid || profileForm.pristine">
+                @if (savingProfile()) {
+                  <mat-spinner diameter="18" />
+                } @else {
+                  Save Changes
+                }
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </mat-tab>
+
+    <!-- Security tab -->
+    <mat-tab label="Security">
+      <mat-card class="form-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>lock</mat-icon>
+            Change Password
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="profile-form">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>New Password</mat-label>
+              <input
+                matInput
+                [type]="hidePassword() ? 'password' : 'text'"
+                formControlName="newPassword"
+                autocomplete="new-password"
+              />
+              <mat-icon matPrefix>lock</mat-icon>
+              <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())">
+                <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              @if (passwordForm.controls.newPassword.hasError('minlength')) {
+                <mat-error>Password must be at least 8 characters</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Confirm New Password</mat-label>
+              <input
+                matInput
+                [type]="hidePassword() ? 'password' : 'text'"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+              />
+              <mat-icon matPrefix>lock_clock</mat-icon>
+              @if (passwordForm.hasError('passwordsMismatch')) {
+                <mat-error>Passwords do not match</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="form-actions">
+              <button mat-flat-button type="submit" [disabled]="savingPassword() || passwordForm.invalid">
+                @if (savingPassword()) {
+                  <mat-spinner diameter="18" />
+                } @else {
+                  Change Password
+                }
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

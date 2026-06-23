@@ -1,0 +1,112 @@
+<div class="dashboard">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="subtitle">
+        Welcome back, <strong>{{ auth.profile()?.full_name ?? auth.user()?.email }}</strong>
+      </p>
+    </div>
+    <a mat-flat-button routerLink="/tasks">
+      <mat-icon>add</mat-icon>
+      New Task
+    </a>
+  </div>
+
+  <!-- Stats grid -->
+  @defer (on idle) {
+    <div class="stats-grid">
+      <mat-card class="stat-card stat-total">
+        <mat-card-content>
+          <div class="stat-icon"><mat-icon>list_alt</mat-icon></div>
+          <div class="stat-body">
+            <span class="stat-value">{{ taskService.stats().total }}</span>
+            <span class="stat-label">Total Tasks</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-todo">
+        <mat-card-content>
+          <div class="stat-icon"><mat-icon>radio_button_unchecked</mat-icon></div>
+          <div class="stat-body">
+            <span class="stat-value">{{ taskService.stats().todo }}</span>
+            <span class="stat-label">To Do</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-progress">
+        <mat-card-content>
+          <div class="stat-icon"><mat-icon>pending</mat-icon></div>
+          <div class="stat-body">
+            <span class="stat-value">{{ taskService.stats().inProgress }}</span>
+            <span class="stat-label">In Progress</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-done">
+        <mat-card-content>
+          <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+          <div class="stat-body">
+            <span class="stat-value">{{ taskService.stats().done }}</span>
+            <span class="stat-label">Completed</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  } @placeholder {
+    <div class="stats-placeholder">Loading stats…</div>
+  }
+
+  <!-- Completion bar -->
+  @if (taskService.stats().total > 0) {
+    <mat-card class="completion-card">
+      <mat-card-content>
+        <div class="completion-header">
+          <span>Overall Progress</span>
+          <strong>{{ completionPercent }}%</strong>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="completionPercent" />
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Recent tasks -->
+  <mat-card class="recent-card">
+    <mat-card-header>
+      <mat-card-title>Recent Tasks</mat-card-title>
+      <mat-card-subtitle>Last 5 updated</mat-card-subtitle>
+      <span class="header-spacer"></span>
+      <a mat-button routerLink="/tasks">View All</a>
+    </mat-card-header>
+    <mat-divider />
+    <mat-card-content class="recent-list">
+      @if (taskService.loading()) {
+        <div class="empty-state"><mat-progress-bar mode="indeterminate" /></div>
+      } @else if (taskService.recentTasks().length === 0) {
+        <div class="empty-state">
+          <mat-icon>assignment</mat-icon>
+          <p>No tasks yet. <a routerLink="/tasks">Create your first task</a></p>
+        </div>
+      } @else {
+        @for (task of taskService.recentTasks(); track task.id) {
+          <div class="task-row">
+            <div class="task-info">
+              <span class="task-title">{{ task.title }}</span>
+              <span class="task-meta">
+                Updated {{ task.updated_at | date:'MMM d, y' }}
+              </span>
+            </div>
+            <div class="task-badges">
+              <mat-chip [class]="'priority-' + task.priority">{{ task.priority }}</mat-chip>
+              <mat-chip [class]="'status-' + task.status">{{ task.status | statusLabel }}</mat-chip>
+            </div>
+          </div>
+          <mat-divider />
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,76 @@
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav
+    #sidenav
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="isMobile() ? false : sidenavOpen()"
+    class="sidenav"
+  >
+    <!-- Brand -->
+    <div class="sidenav-brand">
+      <mat-icon class="brand-icon">hub</mat-icon>
+      <span class="brand-name">TaskFlow</span>
+    </div>
+
+    <mat-divider />
+
+    <!-- Navigation links -->
+    <mat-nav-list class="nav-list">
+      @for (item of navItems; track item.route) {
+        <a
+          mat-list-item
+          [routerLink]="item.route"
+          routerLinkActive="active-link"
+          [routerLinkActiveOptions]="{ exact: false }"
+          (click)="isMobile() && sidenav.close()"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+
+    <!-- User section at bottom -->
+    <div class="sidenav-user">
+      <mat-divider />
+      <div class="user-row" [matMenuTriggerFor]="userMenu">
+        <div class="avatar">{{ userInitials() }}</div>
+        <div class="user-info">
+          <span class="user-name">{{ auth.profile()?.full_name ?? 'User' }}</span>
+          <span class="user-email">{{ auth.user()?.email }}</span>
+        </div>
+        <mat-icon class="chevron">expand_more</mat-icon>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content-area">
+    <!-- Top toolbar -->
+    <mat-toolbar class="toolbar">
+      <button mat-icon-button (click)="isMobile() ? sidenav.toggle() : toggleSidenav()" aria-label="Toggle menu">
+        <mat-icon>{{ sidenavOpen() ? 'menu_open' : 'menu' }}</mat-icon>
+      </button>
+      <span class="toolbar-spacer"></span>
+      <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="Account menu">
+        <div class="avatar-sm">{{ userInitials() }}</div>
+      </button>
+    </mat-toolbar>
+
+    <!-- Page content -->
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+<!-- User context menu -->
+<mat-menu #userMenu="matMenu">
+  <a mat-menu-item routerLink="/profile">
+    <mat-icon>account_circle</mat-icon>
+    Profile
+  </a>
+  <mat-divider />
+  <button mat-menu-item (click)="signOut()">
+    <mat-icon>logout</mat-icon>
+    Sign Out
+  </button>
+</mat-menu>
